@@ -11,7 +11,6 @@ public class User : IEntity
     public string Password { get; private set; }
     public UserRole Role { get; }
 
-    // Plain-text passwords are for this local educational demo ONLY.
     public User(int id, string username, string fullName, string password, UserRole role)
     {
         Id = id;
