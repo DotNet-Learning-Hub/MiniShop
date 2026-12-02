@@ -1,3 +1,4 @@
+using MiniShop.Common;
 using MiniShop.Domain.Entities;
 using MiniShop.Domain.Enums;
 using MiniShop.Repository.Contracts;
@@ -7,40 +8,18 @@ namespace MiniShop.Services;
 
 public class UserService : IUserService
 {
-    private readonly IUserRepository _userRepository;
+    private readonly IUserRepository _users;
 
-    public UserService(IUserRepository userRepository)
+    public UserService(IUserRepository users)
     {
-        _userRepository = userRepository;
+        _users = users;
     }
 
-    public User? FindByUsername(string username)
-    {
-        return _userRepository.FindByUsername(username);
-    }
-
-    public User? Register(string username, string fullName, string password)
-    {
-        if (username.Length < 3 || fullName.Length == 0 || password.Length < 4)
-            return null;
-
-        if (FindByUsername(username) != null)
-            return null;
-
-        User user = new User(_userRepository.GetNextId(), username, fullName,
-            password, UserRole.Customer);
-
-        _userRepository.Add(user);
-        return user;
-    }
-
-    public List<User> GetAllUsers(User? admin)
+    public Result<List<User>> GetAll(User? admin)
     {
         if (admin == null || admin.Role != UserRole.Admin)
-            return new List<User>();
+            return Result<List<User>>.Failure("Admin access required.");
 
-        return _userRepository.GetAll();
+        return Result<List<User>>.Success(_users.GetAll(), "Users loaded.");
     }
-
-
 }

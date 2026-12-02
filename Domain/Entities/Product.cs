@@ -1,31 +1,26 @@
+using MiniShop.Domain.Contracts;
+
 namespace MiniShop.Domain.Entities;
 
-// از خود Product نمی توان مستقیم نمونه ساخت.
-public abstract class Product
+public abstract class Product : IEntity
 {
-    private static int _createdCount = 0;
-
-    public static int CreatedCount { get { return _createdCount; } }
-
     public int Id { get; }
+    public int CategoryId { get; }
     public string Name { get; }
-    public int BasePrice { get; }
+    public decimal BasePrice { get; private set; }
     public bool IsActive { get; private set; }
 
-    // سازنده کلاس پایه هنگام ساخت محصول فیزیکی یا دیجیتال اجرا می شود.
-    protected Product(int id, string name, int basePrice)
+    protected Product(int id, int categoryId, string name, decimal basePrice, bool isActive)
     {
         Id = id;
+        CategoryId = categoryId;
         Name = name;
         BasePrice = basePrice;
-        IsActive = true;
-        _createdCount++;
+        IsActive = isActive;
     }
 
-    // هر فرزند باید قیمت نهایی را به روش خودش محاسبه کند.
-    public abstract int GetFinalPrice();
+    public abstract decimal GetFinalPrice();
 
-    // رفتار پیش فرض؛ فرزند در صورت نیاز آن را تغییر می دهد.
     public virtual bool CanBuy(int quantity)
     {
         return IsActive && quantity > 0;
@@ -36,13 +31,13 @@ public abstract class Product
         return CanBuy(quantity);
     }
 
-    public virtual string GetDetails()
+    public void ChangePrice(decimal price)
     {
-        return $"#{Id} | {Name} | Price: {GetFinalPrice():N0}";
+        BasePrice = price;
     }
 
-    public void Deactivate()
+    public void SetActive(bool isActive)
     {
-        IsActive = false;
+        IsActive = isActive;
     }
 }

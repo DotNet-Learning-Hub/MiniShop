@@ -1,48 +1,44 @@
+using MiniShop.Domain.Contracts;
 using MiniShop.Domain.Enums;
-using Newtonsoft.Json;
 
 namespace MiniShop.Domain.Entities;
 
-public class Order
+public class Order : IEntity
 {
     public int Id { get; }
     public int UserId { get; }
-    public int ProductId { get; }
-    public string ProductName { get; }
-    public int Quantity { get; }
-    public int UnitPrice { get; }
-    public long TotalPrice { get { return (long)UnitPrice * Quantity; } }
     public DateTime CreatedAt { get; }
     public OrderStatus Status { get; private set; }
+    private readonly List<OrderItem> _items;
 
-    public Order(int id, User user, Product product, int quantity)
+    public List<OrderItem> Items { get { return new List<OrderItem>(_items); } }
+
+    public decimal TotalPrice
     {
-        Id = id;
-        UserId = user.Id;
-        ProductId = product.Id;
-        ProductName = product.Name;
-        Quantity = quantity;
-        UnitPrice = product.GetFinalPrice();
-        CreatedAt = DateTime.Now;
-        Status = OrderStatus.Placed;
+        get
+        {
+            decimal total = 0;
+            foreach (OrderItem item in _items)
+                total += item.TotalPrice;
+            return total;
+        }
     }
 
-    [JsonConstructor]
-    public Order(int id, int userId, int productId, string productName,
-        int quantity, int unitPrice, DateTime createdAt, OrderStatus status)
+    public Order(int id, int userId, DateTime createdAt, OrderStatus status, List<OrderItem> items)
     {
         Id = id;
         UserId = userId;
-        ProductId = productId;
-        ProductName = productName;
-        Quantity = quantity;
-        UnitPrice = unitPrice;
         CreatedAt = createdAt;
         Status = status;
+        _items = new List<OrderItem>(items);
     }
 
-    public void Cancel()
+    public bool Cancel()
     {
+        if (Status != OrderStatus.Placed)
+            return false;
+
         Status = OrderStatus.Cancelled;
+        return true;
     }
 }

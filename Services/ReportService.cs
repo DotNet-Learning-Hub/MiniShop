@@ -1,28 +1,44 @@
+using MiniShop.Common;
 using MiniShop.Domain.Entities;
+using MiniShop.Domain.Models;
+using MiniShop.Domain.Enums;
+using MiniShop.Repository.Contracts;
 using MiniShop.Services.Contracts;
 
 namespace MiniShop.Services;
 
 public class ReportService : IReportService
 {
-    private readonly IOrderService _orderService;
+    private readonly IOrderRepository _orders;
 
-    public ReportService(IOrderService orderService)
+    public ReportService(IOrderRepository orders)
     {
-        _orderService = orderService;
+        _orders = orders;
     }
 
-    public long GetTotalSales(User? admin)
+    public Result<SalesSummary> GetSalesSummary(User? admin)
     {
-        long total = 0;
+        if (admin == null || admin.Role != UserRole.Admin)
+            return Result<SalesSummary>.Failure("Admin access required.");
 
-        List<Order> orders = _orderService.GetAllOrders(admin);
-        foreach (Order order in orders)
+        int placed = 0;
+        int cancelled = 0;
+        long units = 0;
+        decimal sales = 0;
+        foreach (Order order in _orders.GetAll())
         {
-            if (order.Status == MiniShop.Domain.Enums.OrderStatus.Placed)
-                total += order.TotalPrice;
+            if (order.Status == OrderStatus.Cancelled)
+            {
+                cancelled++;
+                continue;
+            }
+            placed++;
+            sales += order.TotalPrice;
+            foreach (OrderItem item in order.Items)
+                units += item.Quantity;
         }
 
-        return total;
+        SalesSummary summary = new SalesSummary(placed, cancelled, units, sales);
+        return Result<SalesSummary>.Success(summary, "Sales summary loaded.");
     }
 }

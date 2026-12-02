@@ -4,19 +4,15 @@ public class DigitalProduct : Product
 {
     public int DiscountPercent { get; }
 
-    public DigitalProduct(int id, string name, int basePrice, int discountPercent)
-        : base(id, name, basePrice)
+    public DigitalProduct(int id, int categoryId, string name, decimal basePrice,
+        int discountPercent, bool isActive = true)
+        : base(id, categoryId, name, basePrice, isActive)
     {
         DiscountPercent = discountPercent;
     }
 
-    public override int GetFinalPrice()
+    public override decimal GetFinalPrice()
     {
-        return BasePrice * (100 - DiscountPercent) / 100;
-    }
-
-    public override string GetDetails()
-    {
-        return base.GetDetails() + $" | Digital | Discount: {DiscountPercent}%";
+        return Math.Round(BasePrice * (100 - DiscountPercent) / 100, 2);
     }
 }

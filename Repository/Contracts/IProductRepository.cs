@@ -2,11 +2,7 @@ using MiniShop.Domain.Entities;
 
 namespace MiniShop.Repository.Contracts;
 
-public interface IProductRepository
+public interface IProductRepository : IRepository<Product>
 {
-    List<Product> GetAll();
-    Product? FindById(int id);
-    int GetNextId();
-    bool Add(Product product);
-    bool Update(Product product);
+    List<Product> Search(string name, int categoryId, bool activeOnly);
 }

@@ -2,17 +2,18 @@ namespace MiniShop.Domain.Entities;
 
 public class PhysicalProduct : Product
 {
-    public int ShippingCost { get; }
+    public decimal ShippingCost { get; }
     public int Stock { get; private set; }
 
-    public PhysicalProduct(int id, string name, int basePrice, int shippingCost, int stock)
-        : base(id, name, basePrice)
+    public PhysicalProduct(int id, int categoryId, string name, decimal basePrice,
+        decimal shippingCost, int stock, bool isActive = true)
+        : base(id, categoryId, name, basePrice, isActive)
     {
         ShippingCost = shippingCost;
         Stock = stock;
     }
 
-    public override int GetFinalPrice()
+    public override decimal GetFinalPrice()
     {
         return BasePrice + ShippingCost;
     }
@@ -31,8 +32,17 @@ public class PhysicalProduct : Product
         return true;
     }
 
-    public override string GetDetails()
+    public bool CanRestock(int quantity)
     {
-        return base.GetDetails() + $" | Physical | Stock: {Stock}";
+        return quantity > 0 && quantity <= int.MaxValue - Stock;
+    }
+
+    public bool Restock(int quantity)
+    {
+        if (!CanRestock(quantity))
+            return false;
+
+        Stock += quantity;
+        return true;
     }
 }
